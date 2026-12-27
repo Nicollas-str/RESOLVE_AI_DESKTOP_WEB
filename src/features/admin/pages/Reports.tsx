@@ -1,19 +1,17 @@
 import { useNavigate } from 'react-router-dom';
-import { useOccurrence } from '@/app/providers';
+import { QueryStatus } from '@/components/QueryStatus';
+import { useRecentOccurrences, useStatistics } from '@/hooks/useOccurrences';
 import { statusLabels } from '@/utils/statusTransitions';
-import { getOccurrenceStats } from '../occurrenceStats';
 import { formatOccurrenceId } from '@/utils/occurrenceId';
 import { getPriorityLabel } from '@/utils/priorityLabels';
 import '@/styles/admin.css';
 
 export default function Reports() {
   const navigate = useNavigate();
-  const { occurrences } = useOccurrence();
+  const { data: stats, error, refetch } = useStatistics();
+  const recent = useRecentOccurrences(10);
 
-  const stats = getOccurrenceStats(occurrences);
-  const recentOccurrences = [...occurrences]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 10);
+  if (!stats) return <QueryStatus error={error} refetch={refetch} />;
 
   return (
     <div className="admin-container">
@@ -118,7 +116,7 @@ export default function Reports() {
               </tr>
             </thead>
             <tbody>
-              {recentOccurrences.map((o) => (
+              {recent.data?.map((o) => (
                 <tr key={o.id} style={{ borderTop: '1px solid #ECF0F1' }}>
                   <td data-label="ID">{formatOccurrenceId(o.id)}</td>
                   <td data-label="Título">{o.title.substring(0, 30)}</td>
@@ -131,6 +129,9 @@ export default function Reports() {
               ))}
             </tbody>
           </table>
+          {!recent.data && (
+            <QueryStatus error={recent.error} refetch={recent.refetch} />
+          )}
         </div>
         <button className="btn btn-secondary reports-mobile-home" onClick={() => navigate('/admin/dashboard')}>
           Home

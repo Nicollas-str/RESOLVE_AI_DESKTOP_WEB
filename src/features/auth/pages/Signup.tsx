@@ -1,4 +1,5 @@
 import { useAuth } from '@/app/providers';
+import { Loading } from '@/components/Loading';
 import { signupSchema } from '@/schemas';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -36,7 +37,7 @@ export function Signup() {
     }
 
     try {
-      await signup(name, email, password, 'user');
+      await signup(result.data);
       navigate('/app/occurrences');
     } catch {
       // A mensagem é exibida a partir do erro do AuthProvider.
@@ -58,9 +59,6 @@ export function Signup() {
         <h1>Crie sua conta</h1>
         <p className="auth-subtitle">
           Comece a registrar e acompanhar ocorrências.
-        </p>
-        <p className="auth-subtitle">
-          Cadastro simulado: a senha não é armazenada nem verificada.
         </p>
 
         {authError && <div className="error-banner">{authError}</div>}
@@ -86,6 +84,7 @@ export function Signup() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               placeholder="seu@email.com"
               disabled={isLoading}
             />
@@ -99,6 +98,7 @@ export function Signup() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
               placeholder="Sua senha (mín. 6 caracteres)"
               disabled={isLoading}
             />
@@ -114,6 +114,7 @@ export function Signup() {
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
               placeholder="Confirme sua senha"
               disabled={isLoading}
             />
@@ -126,6 +127,7 @@ export function Signup() {
             {isLoading ? 'Cadastrando...' : 'Cadastrar'}
           </button>
         </form>
+        {isLoading && <Loading />}
 
         <p className="auth-footer">
           Já tem conta? <Link to="/login">Faça login</Link>

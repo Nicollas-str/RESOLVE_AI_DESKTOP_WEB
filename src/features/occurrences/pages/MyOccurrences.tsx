@@ -1,5 +1,6 @@
-import { useAuth, useOccurrence } from '@/app/providers';
+import { QueryStatus } from '@/components/QueryStatus';
 import { StatusBadge } from '@/components/StatusBadge';
+import { useRequesterSummary } from '@/hooks/useOccurrences';
 import { getCategoryLabel } from '@/utils/categories';
 import { formatOccurrenceId } from '@/utils/occurrenceId';
 import { getPriorityLabel } from '@/utils/priorityLabels';
@@ -8,13 +9,9 @@ import '@/styles/occurrences.css';
 
 export function MyOccurrences() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { occurrences } = useOccurrence();
+  const { data: summary, error, refetch } = useRequesterSummary();
 
-  const userOccurrences = occurrences.filter((o) => o.createdById === user?.id);
-  const recentOccurrences = [...userOccurrences]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 3);
+  if (!summary) return <QueryStatus error={error} refetch={refetch} />;
 
   return (
     <div className="occurrences-container">
@@ -33,35 +30,21 @@ export function MyOccurrences() {
       <div className="dashboard-stats">
         <div className="stat-card">
           <h3>Abertas</h3>
-          <div className="stat-value">
-            {
-              userOccurrences.filter(
-                (o) =>
-                  o.status === 'analise_pendente' || o.status === 'em_analise'
-              ).length
-            }
-          </div>
+          <div className="stat-value">{summary.open}</div>
         </div>
         <div className="stat-card">
           <h3>Em atendimento</h3>
-          <div className="stat-value">
-            {
-              userOccurrences.filter((o) => o.status === 'em_atendimento')
-                .length
-            }
-          </div>
+          <div className="stat-value">{summary.inProgress}</div>
         </div>
         <div className="stat-card">
           <h3>Concluídas</h3>
-          <div className="stat-value">
-            {userOccurrences.filter((o) => o.status === 'concluido').length}
-          </div>
+          <div className="stat-value">{summary.finished}</div>
         </div>
       </div>
       <div className="content-wrapper">
         <h2>Últimas ocorrências</h2>
 
-        {userOccurrences.length === 0 ? (
+        {summary.recent.length === 0 ? (
           <div className="empty-state">
             <p>Você ainda não tem nenhuma ocorrência registrada.</p>
             <button
@@ -73,7 +56,7 @@ export function MyOccurrences() {
           </div>
         ) : (
           <div className="occurrences-list">
-            {recentOccurrences.map((occ) => (
+            {summary.recent.map((occ) => (
               <div key={occ.id} className="occurrence-card">
                 <div className="occurrence-header">
                   <h3>{occ.title}</h3>
