@@ -46,7 +46,7 @@ VITE_APP_NAME=Resolve Aí
 VITE_APP_VERSION=0.0.1
 ```
 
-O cliente Axios utiliza `VITE_API_URL` como URL base, com `http://localhost:3000/api/v1` como padrão. Para usar a API publicada, informe `https://resolve-ai-api-ek1i.onrender.com/api/v1`. Nos dois casos, o endereço do site (`http://localhost:5173`) precisa constar em `CORS_ORIGINS` na configuração da API. `VITE_APP_NAME` e `VITE_APP_VERSION` estão reservadas para uso futuro e ainda não são utilizadas pela aplicação. As variáveis `VITE_` ficam visíveis no navegador e não devem guardar senhas ou chaves. O arquivo `.env` não deve ser versionado; mantenha `.env.example` como referência.
+O cliente Axios utiliza `VITE_API_URL` como URL base, com `http://localhost:3000/api/v1` como padrão. Para usar a API de teste, informe `https://resolve-ai-api-ek1i.onrender.com/api/v1`. Nos dois casos, o endereço do site (`http://localhost:5173`) precisa constar em `CORS_ORIGINS` na configuração da API. `VITE_APP_NAME` e `VITE_APP_VERSION` estão reservadas para uso futuro e ainda não são utilizadas pela aplicação. As variáveis `VITE_` ficam visíveis no navegador e não devem guardar senhas ou chaves. O arquivo `.env` não deve ser versionado; mantenha `.env.example` como referência.
 
 ## Comandos
 
